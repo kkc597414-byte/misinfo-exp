@@ -152,13 +152,13 @@
 <!-- ============ 3. 微信聊天界面 ============ -->
 <section id="stage-chat" class="stage hidden">
   <div class="wx-window">
-    <div id="countPill" class="hidden">⏳ 该消息仅可查看一次，<b id="countNum">20</b> 秒后过期</div>
+    <div id="countPill" class="hidden">⏳ 该消息仅可查看一次，<b id="countNum">0</b> 秒后过期</div>
     <div class="wx-titlebar">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="#888"><path d="M16 3v5h-2V5H8v14h6v-3h2v5H6V3h10z" transform="rotate(45 12 12)"/></svg>
       <span>—</span><span>□</span><span>×</span>
     </div>
     <div class="wx-header">
-      <div class="name" id="chatName">表妹·小芳</div>
+      <div class="name" id="chatName">小芳</div>
       <div class="ops">⋯</div>
     </div>
     <div class="wx-chat" id="chatArea"></div>
@@ -196,12 +196,12 @@ const CFG = {
   VANISH:   false,          // true=消逝组 false=常驻组
   COUNTDOWN:0,       // 文本消逝组倒计时秒数，其余为 0
   VIDEO_SRC:"video.mp4",
-  CONTACT: "表妹·小芳",
+  CONTACT: "小芳",
   WARMUP: "在吗？跟你说个事，太可怕了，你一定要看完！！",
   RUMOR: "超市买的紫菜居然是塑料做的！家里人都别吃了！\n昨天在超市买了一包“闽海记”紫菜，回家泡发准备煮汤，结果用手一撕根本撕不动，扯起来跟橡胶一样，越扯越有韧劲，嚼了半天也嚼不碎，还有一股怪怪的腥臭味。上网一查才知道，这根本不是什么紫菜，是拿废旧黑塑料袋做的！泡了水一拉全连在一起，跟塑料袋一模一样。听说福建好几家食品厂都这么干！大家千万别再吃了，赶紧提醒身边人注意！"
 };
 const NOTICE = {
-  "text-vanish":  "<b>⚠ 本条消息仅可查看一次</b>消息发出后页面将开始 <b style='display:inline'>20 秒倒计时</b>：倒计时结束消息立即过期并被撤回，<b style='display:inline'>无法回看</b>。请在倒计时内仔细读完。",
+  "text-vanish":  "<b>⚠ 本条消息仅可查看一次</b>消息发出后页面将开始 <b style='display:inline'>0 秒倒计时</b>：倒计时结束消息立即过期并被撤回，<b style='display:inline'>无法回看</b>。请在倒计时内仔细读完。",
   "text-keep":    "<b>✓ 本条消息允许回看</b>消息发出后会一直保留在聊天记录中，你可以随时反复阅读。",
   "video-vanish": "<b>⚠ 本条视频仅可播放一次</b>视频<b style='display:inline'>播放完一遍后将被自动撤回</b>，<b style='display:inline'>无法回看</b>。请认真观看。",
   "video-keep":   "<b>✓ 本条视频允许回看</b>视频发出后会一直保留在聊天记录中，你可以随时反复播放。"
@@ -296,7 +296,7 @@ function playInline(bubble){
   v.play().catch(()=>{});
 }
 
-/* ---- 文本消逝：20 秒倒计时 → 模糊淡出 → 灰色过期 ---- */
+/* ---- 文本消逝：COUNTDOWN 秒倒计时 → 模糊淡出 → 灰色过期 ---- */
 function startCountdown(){
   let left = CFG.COUNTDOWN;
   const pill=$("countPill"), num=$("countNum");
