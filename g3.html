@@ -195,7 +195,9 @@ const CFG = {
   MODALITY: "video",      // text | video
   VANISH:   true,          // true=消逝组 false=常驻组
   COUNTDOWN:0,       // 文本消逝组倒计时秒数，其余为 0
-  VIDEO_SRC:"video.mp4",
+  VIDEO_SRCS:["https://testingcf.jsdelivr.net/gh/kkc597414-byte/misinfo-exp@main/video-small.mp4",
+              "https://gcore.jsdelivr.net/gh/kkc597414-byte/misinfo-exp@main/video-small.mp4",
+              "video-small.mp4"],   // 依序回退：国内快节点 → 备用节点 → 同目录本地文件
   CONTACT: "小芳",
   WARMUP: "在吗？跟你说个事，太可怕了，你一定要看完！！",
   RUMOR: "超市买的紫菜居然是塑料做的！家里人都别吃了！\n昨天在超市买了一包“闽海记”紫菜，回家泡发准备煮汤，结果用手一撕根本撕不动，扯起来跟橡胶一样，越扯越有韧劲，嚼了半天也嚼不碎，还有一股怪怪的腥臭味。上网一查才知道，这根本不是什么紫菜，是拿废旧黑塑料袋做的！泡了水一拉全连在一起，跟塑料袋一模一样。听说福建好几家食品厂都这么干！大家千万别再吃了，赶紧提醒身边人注意！"
@@ -235,6 +237,15 @@ function timePill(){
   const d=new Date();
   addSys(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));
 }
+/* 视频多源回退：按 VIDEO_SRCS 顺序尝试，error 即换下一源；canplay 后锁定 */
+function attachSrc(v){
+  let i = 1, ok = false;
+  v.addEventListener("canplay", ()=>{ ok = true; }, {once:true});
+  v.addEventListener("error", ()=>{
+    if (!ok && i < CFG.VIDEO_SRCS.length){ v.src = CFG.VIDEO_SRCS[i++]; v.load(); }
+  });
+  v.src = CFG.VIDEO_SRCS[0];
+}
 
 /* ================= 流程 ================= */
 function startExp(){
@@ -273,7 +284,8 @@ function sendStimulus(){
       th.onclick=()=>playInline(b);
       b.appendChild(th);
       const probe=document.createElement("video");
-      probe.src=CFG.VIDEO_SRC; probe.preload="metadata"; probe.muted=true;
+      probe.preload="metadata"; probe.muted=true;
+      attachSrc(probe);
       probe.addEventListener("loadedmetadata",()=>{
         const s=Math.round(probe.duration||0);
         const el=th.querySelector(".dur");
@@ -290,7 +302,8 @@ function playInline(bubble){
   bubble.innerHTML="";
   const w=document.createElement("div"); w.className="vid-wrap";
   const v=document.createElement("video");
-  v.src=CFG.VIDEO_SRC; v.controls=true; v.playsInline=true; v.preload="auto";
+  v.controls=true; v.playsInline=true; v.preload="auto";
+  attachSrc(v);
   if (CFG.VANISH) v.addEventListener("ended", doExpire, {once:true});
   w.appendChild(v); bubble.appendChild(w);
   v.play().catch(()=>{});
